@@ -652,7 +652,7 @@ import datetime as dt_module
 
 JWT_SECRET = os.environ["JWT_SECRET"]      # Añádelo en Render
 JWT_ALG    = "HS256"
-FRONTEND_URL = os.getenv("FRONTEND_URL", "https://leo-api-ryzd.onrender.com")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://leo-abbott.onrender.com")
 
 @app.route("/start-session", methods=["POST"])
 def start_session():

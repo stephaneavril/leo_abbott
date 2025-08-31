@@ -1,7 +1,7 @@
 services:
   # ─────────── REDIS (cola Celery) ───────────
   - type: redis
-    name: leo-trainer-redis
+    name: pruebaleo_redis
     plan: starter
     ipAllowList:
       - source: 0.0.0.0/0
@@ -9,7 +9,7 @@ services:
 
   # ─────────── BACKEND FLASK ───────────
   - type: web
-    name: leo-medico
+    name: pruebaleo
     env: python
     region: oregon
     branch: main
@@ -33,13 +33,13 @@ services:
         value: us-east-1
       - key: REDIS_URL
         fromService:
-          name: leo-trainer-redis
+          name: pruebaleo_redis
           type: redis
           property: connectionString
 
     # ─────────── CELERY WORKER (Docker) ───────────
   - type: worker
-    name: leo-medico-worker
+    name: leo_prueba_worker
     env: docker
     region: oregon
     branch: main
@@ -76,6 +76,6 @@ services:
         value: us-east-1
       - key: REDIS_URL
         fromService:
-          name: leo-trainer-redis
+          name: pruebaleo_redis
           type: redis
           property: connectionString
