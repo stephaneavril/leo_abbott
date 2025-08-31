@@ -173,25 +173,39 @@
           <strong>Resumen para usuario:</strong><br />{{ row[8] }}
         </div>
 
-        <!-- ======== Análisis para Capacitación (compatible con sesiones antiguas) ======== -->
+        <!-- ======== Análisis para Capacitación (compatibilidad nueva/antigua) ======== -->
         {% set internal = row[9] %}
+        {% if internal %}
         {% set summary = internal.overall_training_summary or internal.overall_rh_summary %}
         {% if summary %}
         <div class="evaluation rh">
           <strong>Análisis para Capacitación:</strong>
           <p><strong>Resumen General:</strong> {{ summary }}</p>
 
-          {# --- ALIAS A LOS FEEDBACKS DE GPT --- #}
+          {# Feedbacks GPT normalizados #}
           {% set fb = internal.gpt_detailed_feedback %}
-          {% set md = fb.Modelo_DaVinci if fb and fb.Modelo_DaVinci is defined
-                    else (fb.modelo_davinci if fb and fb.modelo_davinci is defined else None) %}
+          {% set md_abbott = fb.Modelo_Abbott_Lipidil if fb and fb.Modelo_Abbott_Lipidil is defined
+                              else (fb.modelo_abbott_lipidil if fb and fb.modelo_abbott_lipidil is defined else None) %}
+          {% set md_davinci = fb.Modelo_DaVinci if fb and fb.Modelo_DaVinci is defined
+                               else (fb.modelo_davinci if fb and fb.modelo_davinci is defined else None) %}
 
-          <h4>🎯 Aplicación del Modelo de Ventas (Da Vinci)</h4>
-          <div class="metric-line"><span>Preparación:</span><span>{{ md.preparacion if md else 'N/A' }}</span></div>
-          <div class="metric-line"><span>Apertura:</span><span>{{ md.apertura if md else 'N/A' }}</span></div>
-          <div class="metric-line"><span>Persuasión:</span><span>{{ md.persuasion if md else 'N/A' }}</span></div>
-          <div class="metric-line"><span>Cierre:</span><span>{{ md.cierre if md else 'N/A' }}</span></div>
-          <div class="metric-line"><span>Análisis Post:</span><span>{{ md.analisis_post if md else 'N/A' }}</span></div>
+          {% if md_abbott %}
+            <h4>🎯 Aplicación del Modelo Abbott – Lipidil</h4>
+            <div class="metric-line"><span>Preparación:</span><span>{{ md_abbott.preparacion or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Apertura:</span><span>{{ md_abbott.apertura or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Persuasión:</span><span>{{ md_abbott.persuasion or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Cierre:</span><span>{{ md_abbott.cierre or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Análisis Post:</span><span>{{ md_abbott.analisis_post or 'N/A' }}</span></div>
+          {% elif md_davinci %}
+            <h4>🎯 Aplicación del Modelo de Ventas (Da Vinci)</h4>
+            <div class="metric-line"><span>Preparación:</span><span>{{ md_davinci.preparacion or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Apertura:</span><span>{{ md_davinci.apertura or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Persuasión:</span><span>{{ md_davinci.persuasion or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Cierre:</span><span>{{ md_davinci.cierre or 'N/A' }}</span></div>
+            <div class="metric-line"><span>Análisis Post:</span><span>{{ md_davinci.analisis_post or 'N/A' }}</span></div>
+          {% else %}
+            <p>No se encontraron calificaciones por fase del modelo.</p>
+          {% endif %}
 
           <h4 style="margin-top: 15px">🧠 Conocimientos y Habilidades</h4>
           <div class="metric-line">
@@ -227,19 +241,30 @@
             <span>{{ internal.visual_presence or 'N/A' }} ({{ internal.visual_percentage or 'N/A' }})</span>
           </div>
 
-          <h4 style="margin-top: 15px">🎯 Puntos por Fase (Modelo Da Vinci)</h4>
-          {% set pts = internal.da_vinci_points %}
+          <!-- Puntos por fase (Abbott/Lipidil preferente, Da Vinci fallback) -->
+          {% set pts = internal.abbott_points or internal.da_vinci_points %}
           {% if pts %}
+            <h4 style="margin-top: 15px">🎯 Puntos por Fase ({{ 'Abbott – Lipidil' if internal.abbott_points else 'Modelo Da Vinci' }})</h4>
             <table>
               <tr><th>Fase</th><th>Puntos</th></tr>
-              <tr><td>Preparación</td><td>{{ pts.preparacion }}</td></tr>
-              <tr><td>Apertura</td><td>{{ pts.apertura }}</td></tr>
-              <tr><td>Persuasión</td><td>{{ pts.persuasion }}</td></tr>
-              <tr><td>Cierre</td><td>{{ pts.cierre }}</td></tr>
-              <tr><td>Total</td><td><strong>{{ pts.total }}</strong></td></tr>
+              <tr><td>Preparación</td><td>{{ pts.preparacion or 0 }}</td></tr>
+              <tr><td>Apertura</td><td>{{ pts.apertura or 0 }}</td></tr>
+              <tr><td>Persuasión</td><td>{{ pts.persuasion or 0 }}</td></tr>
+              <tr><td>Cierre</td><td>{{ pts.cierre or 0 }}</td></tr>
+              <tr><td>Total</td><td><strong>{{ pts.total or 0 }}</strong></td></tr>
             </table>
-          {% else %}
-            <p>No hay puntos por fase calculados.</p>
+          {% endif %}
+
+          <!-- Flags de fases aplicadas -->
+          {% set flags = internal.abbott_step_flags or internal.da_vinci_step_flags %}
+          {% if flags %}
+            <h4 style="margin-top: 15px">🧭 Fases detectadas</h4>
+            <div class="metric-line"><span>Preparación</span><span>{{ flags.preparacion if flags.preparacion is defined else '—' }}</span></div>
+            <div class="metric-line"><span>Apertura</span><span>{{ flags.apertura if flags.apertura is defined else '—' }}</span></div>
+            <div class="metric-line"><span>Persuasión</span><span>{{ flags.persuasion if flags.persuasion is defined else '—' }}</span></div>
+            <div class="metric-line"><span>Cierre</span><span>{{ flags.cierre if flags.cierre is defined else '—' }}</span></div>
+            <div class="metric-line"><span>Análisis Post</span><span>{{ flags.analisis_post if flags.analisis_post is defined else '—' }}</span></div>
+            <div class="metric-line"><span>Total fases aplicadas</span><span>{{ flags.steps_applied_count if flags.steps_applied_count is defined else '—' }}</span></div>
           {% endif %}
 
           {% if internal.follow_up_suggestions %}
@@ -264,6 +289,7 @@
             {% endif %}
           {% endif %}
         </div>
+        {% endif %}
         {% endif %}
       </div>
 
@@ -294,17 +320,19 @@
 
           {% if not row[12] %}
             <button type="submit" style="margin-top: 10px; width: 100%">✅ Publicar al usuario</button>
-
-            <!-- Botón alternativo: publicar IA tal cual -->
-            <form action="/admin/publish_ai/{{ row[0] }}" method="POST" style="margin-top: 10px">
-              <button type="submit" style="width: 100%; background: #00bfff; color: #000">🤖 Publicar análisis IA tal cual</button>
-            </form>
           {% else %}
             <p style="color: green; font-weight: 600; margin-top: 12px; text-align: center;">
               Publicado en dashboard
             </p>
           {% endif %}
         </form>
+
+        <!-- Botón alternativo: publicar IA tal cual (formulario separado, sin anidado) -->
+        {% if not row[12] %}
+        <form action="/admin/publish_ai/{{ row[0] }}" method="POST" style="margin-top: 10px">
+          <button type="submit" style="width: 100%; background: #00bfff; color: #000">🤖 Publicar análisis IA tal cual</button>
+        </form>
+        {% endif %}
       </div>
     </div>
     {% endfor %}
@@ -429,7 +457,7 @@
 
       /* Entrar a dashboard existente */
       window.open(
-        `https://leo-medico.onrender.com/dashboard?auth=${encodeURIComponent(token)}`,
+        `https://leo-abbott.onrender.com/dashboard?auth=${encodeURIComponent(token)}`,
         '_blank'
       );
       return false;

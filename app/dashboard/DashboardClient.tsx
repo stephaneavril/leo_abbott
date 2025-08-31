@@ -286,8 +286,8 @@ export default function DashboardClient({
               <li>Elige el escenario de entrenamiento que necesitas.</li>
               <li>Activa cámara y micrófono; verifica que todo funcione.</li>
               <li>Haz clic en <strong>Iniciar Chat de Voz</strong> y saluda al avatar con "Buenos días Doctora".</li>
-              <li>Plantea tu objetivo: diagnóstico, beneficio o cierre.</li>
-              <li>Aplica el modelo Da Vinci y escucha las objeciones.</li>
+              <li>Plantea tu objetivo</li>
+              <li>Aplica tu modelo de ventas y escucha las objeciones.</li>
               <li>Dispones de 8 minutos por sesión y 30 minutos en el mes.</li>
               <li>Cuando termines, desconéctate. Capacitación revisará con apoyo de IA y publicará tu resumen. Revisa tu análisis y repite enfocándote en un punto a mejorar.</li>
             </ol>
